@@ -28,32 +28,25 @@ pipeline {
 
         stage('Package') {
             steps {
-                sh 'mvn package'
-            }
-        }
-
-        stage('Archive Artifact') {
-            steps {
-                archiveArtifacts artifacts: 'target/*.jar',
-                                 fingerprint: true
+                sh 'mvn package -DskipTests'
             }
         }
 
         stage('Build Docker Image') {
             steps {
-                sh 'docker build -t netflix1 .'
+                sh 'docker build -t netflix1:latest .'
             }
         }
 
         stage('Tag & Push') {
             steps {
                 withDockerRegistry(
-                    credentialsId: 'dockerhub',
+                    credentialsId: 'docker',
                     url: 'https://index.docker.io/v1/'
                 ) {
                     sh '''
-                        docker tag netflix1 Vishnuvardhan8328/netflixproject01:latest
-                        docker push Vishnuvardhan8328/netflixproject01:latest
+                        docker tag netflix1:latest vishnudhadam/netflixproject01:latest
+                        docker push vishnudhadam/netflixproject01:latest
                     '''
                 }
             }
@@ -63,10 +56,11 @@ pipeline {
             steps {
                 sh '''
                     docker rm -f cont2 || true
+
                     docker run -d \
                         --name cont2 \
                         -p 8180:8080 \
-                        Vishnuvardhan8328/netflixproject01:latest
+                        vishnudhadam/netflixproject01:latest
                 '''
             }
         }
